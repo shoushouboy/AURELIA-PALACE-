@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>L'AURELIA PALACE — Hôtel 5★ & Table Gastronomique</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        :root {
+            --bg-deep: #090a0f;
+            --bg-surface: #12141d;
+            --bg-card: rgba(24, 27, 38, 0.78);
+            --gold: #d4af37;
+            --gold-light: #f3d98b;
+            --gold-dim: rgba(212, 175, 55, 0.16);
+            --text-main: #f4f1ea;
+            --text-muted: #9ca3af;
+            --border: rgba(212, 175, 55, 0.22);
+            --whatsapp: #25D366;
+            --font-serif: 'Cormorant Garamond', Georgia, serif;
+            --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Navigation Glassmorphism */
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 16px 5%;
+            background: rgba(9, 10, 15, 0.82);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border);
+        }
+        .brand {
+            font-family: var(--font-serif); font-size: 1.65rem; font-weight: 700;
+            letter-spacing: 2px; color: var(--gold); text-decoration: none;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .brand span { font-size: 0.7rem; font-family: var(--font-sans); letter-spacing: 3px; color: var(--text-muted); display: block; }
+        .nav-links { display: flex; gap: 24px; align-items: center; }
+        .nav-link {
+            background: none; border: none; color: var(--text-main); font-size: 0.9rem;
+            font-weight: 500; cursor: pointer; padding: 6px 2px; position: relative;
+            transition: color 0.3s;
+        }
+        .nav-link:hover, .nav-link.active { color: var(--gold); }
+        .nav-link.active::after {
+            content: ''; position: absolute; bottom: -2px; left: 0; right: 0;
+            height: 2px; background: var(--gold);
+        }
+        .nav-actions { display: flex; gap: 12px; align-items: center; }
+        .cart-trigger {
+            background: var(--gold-dim); border: 1px solid var(--gold); color: var(--gold-light);
+            padding: 8px 14px; border-radius: 30px; font-size: 0.85rem; font-weight: 600;
+            cursor: pointer; display: flex; align-items: center; gap: 6px; transition: 0.25s;
+        }
+        .cart-trigger:hover { background: var(--gold); color: var(--bg-deep); }
+        .mobile-menu-btn { display: none; background: none; border: 1px solid var(--border); color: var(--gold); padding: 6px 10px; border-radius: 6px; font-size: 1.2rem; cursor: pointer; }
+
+        /* Pages SPA */
+        .page { display: none; min-height: 100vh; padding-top: 80px; animation: fadeIn 0.45s ease; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Hero 3D */
+        #page-accueil { padding-top: 0; }
+        .hero-3d-wrapper {
+            position: relative; height: 100vh; min-height: 640px;
+            display: flex; align-items: center; padding: 0 6%;
+            overflow: hidden;
+        }
+        #canvas-3d {
+            position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1;
+        }
+        .hero-overlay {
+            position: absolute; inset: 0; z-index: 2;
+            background: radial-gradient(circle at 70% 50%, transparent 15%, rgba(9, 10, 15, 0.88) 75%);
+            pointer-events: none;
+        }
+        .hero-content {
+            position: relative; z-index: 3; max-width: 640px;
+        }
+        .eyebrow {
+            display: inline-block; text-transform: uppercase; letter-spacing: 3.5px;
+            font-size: 0.75rem; color: var(--gold); border: 1px solid var(--border);
+            padding: 6px 14px; border-radius: 30px; margin-bottom: 20px;
+            background: rgba(9, 10, 15, 0.6);
+        }
+        h1, h2, h3 { font-family: var(--font-serif); font-weight: 700; }
+        .hero-content h1 {
+            font-size: clamp(2.6rem, 5vw, 4.4rem); line-height: 1.08; margin-bottom: 18px;
+        }
+        .hero-content h1 em { color: var(--gold); font-style: italic; }
+        .hero-content p { color: #d1d5db; font-size: 1.05rem; margin-bottom: 30px; max-width: 520px; }
+        .btn-group { display: flex; flex-wrap: wrap; gap: 14px; }
+        .btn-gold {
+            background: linear-gradient(135deg, var(--gold), #b5891d);
+            color: #090a0f; border: none; padding: 14px 28px; border-radius: 8px;
+            font-weight: 700; font-size: 0.95rem; cursor: pointer; transition: 0.3s;
+            text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+        }
+        .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(212, 175, 55, 0.3); }
+        .btn-outline {
+            background: rgba(255,255,255,0.04); color: var(--text-main);
+            border: 1px solid var(--border); padding: 14px 26px; border-radius: 8px;
+            font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: 0.3s;
+        }
+        .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+        .hero-hint {
+            position: absolute; bottom: 25px; right: 5%; z-index: 3;
+            font-size: 0.78rem; color: var(--text-muted); letter-spacing: 1px;
+            background: rgba(18, 20, 29, 0.75); padding: 8px 14px; border-radius: 20px;
+            border: 1px solid var(--border);
+        }
+
+        /* Sections communes */
+        .section { max-width: 1200px; margin: 0 auto; padding: 60px 5%; }
+        .section-header { text-align: center; max-width: 680px; margin: 0 auto 45px; }
+        .section-header h2 { font-size: clamp(2rem, 3.5vw, 2.9rem); color: var(--text-main); margin-bottom: 10px; }
+        .section-header p { color: var(--text-muted); }
+
+        /* Stats & Signatures */
+        .stats-bar {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px; background: var(--bg-surface); border: 1px solid var(--border);
+            border-radius: 16px; padding: 28px; margin-top: -50px; position: relative; z-index: 5;
+        }
+        .stat-item { text-align: center; }
+        .stat-num { font-family: var(--font-serif); font-size: 2.2rem; color: var(--gold); font-weight: 700; }
+        .stat-label { font-size: 0.85rem; color: var(--text-muted); }
+
+        /* Grilles & Cartes */
+        .filter-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 32px; }
+        .chip {
+            background: var(--bg-surface); border: 1px solid var(--border); color: var(--text-main);
+            padding: 9px 18px; border-radius: 30px; cursor: pointer; font-size: 0.88rem; transition: 0.25s;
+        }
+        .chip.active, .chip:hover { background: var(--gold); color: var(--bg-deep); font-weight: 600; border-color: var(--gold); }
+
+        .search-box {
+            max-width: 440px; margin: 0 auto 25px; position: relative;
+        }
+        .search-box input {
+            width: 100%; padding: 12px 18px; border-radius: 30px;
+            background: var(--bg-surface); border: 1px solid var(--border);
+            color: var(--text-main); font-size: 0.95rem; outline: none;
+        }
+        .search-box input:focus { border-color: var(--gold); }
+
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 24px; }
+        .luxury-card {
+            background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px;
+            overflow: hidden; transition: transform 0.3s, border-color 0.3s;
+            display: flex; flex-direction: column; justify-content: space-between;
+        }
+        .luxury-card:hover { transform: translateY(-6px); border-color: var(--gold); }
+        .card-img-wrap { position: relative; height: 220px; overflow: hidden; }
+        .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+        .luxury-card:hover .card-img-wrap img { transform: scale(1.06); }
+        .card-tag {
+            position: absolute; top: 14px; left: 14px; background: rgba(9, 10, 15, 0.85);
+            color: var(--gold); border: 1px solid var(--gold); padding: 4px 12px;
+            border-radius: 20px; font-size: 0.75rem; font-weight: 600;
+        }
+        .card-content { padding: 22px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .card-content h3 { font-size: 1.45rem; margin-bottom: 8px; }
+        .card-desc { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 16px; }
+        .amenities-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+        .amenity-pill { font-size: 0.75rem; background: rgba(255,255,255,0.05); padding: 4px 10px; border-radius: 6px; color: #d1d5db; }
+        .card-bottom {
+            display: flex; justify-content: space-between; align-items: center;
+            padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.08);
+        }
+        .price-tag { font-size: 1.2rem; font-weight: 700; color: var(--gold-light); }
+        .price-tag small { font-size: 0.78rem; color: var(--text-muted); font-weight: 400; }
+
+        /* Page Expériences / Devis Événement */
+        .exp-box {
+            background: var(--bg-surface); border: 1px solid var(--border);
+            border-radius: 18px; padding: 30px; margin-top: 30px;
+        }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 18px; }
+        .field label { display: block; font-size: 0.83rem; color: var(--text-muted); margin-bottom: 6px; }
+        .field input, .field select, .field textarea {
+            width: 100%; padding: 12px; border-radius: 8px; background: var(--bg-deep);
+            border: 1px solid var(--border); color: var(--text-main); font-family: inherit;
+        }
+        .field input:focus, .field select:focus { border-color: var(--gold); outline: none; }
+
+        /* Tunnel Réservation & Ticket */
+        .booking-layout { display: grid; grid-template-columns: 1.3fr 0.9fr; gap: 28px; }
+        .panel { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 16px; padding: 26px; }
+        .tab-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 22px; }
+        .tab-btn {
+            padding: 12px; border-radius: 8px; border: 1px solid var(--border);
+            background: var(--bg-deep); color: var(--text-muted); font-weight: 600; cursor: pointer;
+        }
+        .tab-btn.active { background: var(--gold); color: var(--bg-deep); border-color: var(--gold); }
+        .ticket-preview {
+            background: linear-gradient(160deg, #181b26, #0f1118);
+            border: 1px dashed var(--gold); border-radius: 14px; padding: 22px;
+        }
+        .ticket-line { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 0.9rem; }
+        .wa-submit {
+            width: 100%; background: var(--whatsapp); color: #052e16; border: none;
+            padding: 15px; border-radius: 10px; font-weight: 800; font-size: 1rem;
+            cursor: pointer; margin-top: 18px; transition: 0.25s;
+        }
+        .wa-submit:hover { filter: brightness(1.08); }
+
+        /* Drawer Panier Restaurant */
+        .drawer-backdrop {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 2000;
+            justify-content: flex-end;
+        }
+        .drawer-backdrop.open { display: flex; }
+        .drawer {
+            width: 100%; max-width: 440px; background: var(--bg-surface); height: 100%;
+            border-left: 1px solid var(--border); padding: 24px; overflow-y: auto;
+            display: flex; flex-direction: column; justify-content: space-between;
+        }
+        .cart-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
+        .qty-btn { background: var(--bg-deep); border: 1px solid var(--border); color: white; width: 28px; height: 28px; border-radius: 6px; cursor: pointer; }
+
+        /* Modale Détails Chambre */
+        .modal-bg {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 2100;
+            align-items: center; justify-content: center; padding: 20px;
+        }
+        .modal-bg.open { display: flex; }
+        .modal-card {
+            background: var(--bg-surface); border: 1px solid var(--gold); border-radius: 16px;
+            max-width: 620px; width: 100%; overflow: hidden;
+        }
+
+        footer {
+            border-top: 1px solid var(--border); padding: 40px 5%; margin-top: 60px;
+            display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px;
+            color: var(--text-muted); font-size: 0.88rem;
+        }
+
+        @media (max-width: 860px) {
+            .nav-links { display: none; position: absolute; top: 72px; left: 0; right: 0; background: var(--bg-surface); flex-direction: column; padding: 20px; border-bottom: 1px solid var(--border); }
+            .nav-links.open { display: flex; }
+            .mobile-menu-btn { display: block; }
+            .booking-layout { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a href="#accueil" class="brand" onclick="goPage('accueil')">
+        L'AURELIA
+        <span>PALACE & TABLE • LOMÉ</span>
+    </a>
+
+    <div class="nav-links" id="nav-links">
+        <button class="nav-link active" data-target="accueil" onclick="goPage('accueil')">Accueil 3D</button>
+        <button class="nav-link" data-target="chambres" onclick="goPage('chambres')">Chambres & Suites</button>
+        <button class="nav-link" data-target="gastronomie" onclick="goPage('gastronomie')">Restaurant & Carte</button>
+        <button class="nav-link" data-target="experiences" onclick="goPage('experiences')">Spa & Événements</button>
+        <button class="nav-link" data-target="reservation" onclick="goPage('reservation')">Réservation</button>
+    </div>
+
+    <div class="nav-actions">
+        <button class="cart-trigger" onclick="toggleDrawer()">
+            🍽️ Panier (<span id="nav-cart-count">0</span>)
+        </button>
+        <button class="mobile-menu-btn" onclick="document.getElementById('nav-links').classList.toggle('open')">☰</button>
+    </div>
+</nav>
+
+<!-- ==================== PAGE 1 : ACCUEIL 3D ==================== -->
+<section id="page-accueil" class="page active">
+    <div class="hero-3d-wrapper">
+        <canvas id="canvas-3d"></canvas>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <span class="eyebrow">Hôtellerie de Prestige & Haute Gastronomie</span>
+            <h1>L'art de recevoir, sublimé en <em>trois dimensions</em>.</h1>
+            <p>Suites panoramiques, table gastronomique afro-contemporaine et conciergerie privée au cœur de Lomé. Réservez votre séjour ou commandez votre dîner directement sans intermédiaire.</p>
+            <div class="btn-group">
+                <button class="btn-gold" onclick="goPage('reservation')">Réserver un Séjour / Table</button>
+                <button class="btn-outline" onclick="goPage('gastronomie')">Explorer la Carte</button>
+            </div>
+        </div>
+        <div class="hero-hint">✦ Déplacez le curseur ou glissez sur l'écran pour orienter la sculpture 3D</div>
+    </div>
+
+    <div class="section">
+        <div class="stats-bar">
+            <div class="stat-item"><div class="stat-num">42</div><div class="stat-label">Suites & Chambres Privées</div></div>
+            <div class="stat-item"><div class="stat-num">24/7</div><div class="stat-label">Room Service & Conciergerie</div></div>
+            <div class="stat-item"><div class="stat-num">12 min</div><div class="stat-label">De l'Aéroport International</div></div>
+            <div class="stat-item"><div class="stat-num">0 %</div><div class="stat-label">Commission en Réservation Directe</div></div>
+        </div>
+
+        <div class="section-header" style="margin-top: 70px;">
+            <h2>Trois Univers, Une Signature</h2>
+            <p>Naviguez entre nos espaces dédiés pour composer votre expérience sur mesure.</p>
+        </div>
+
+        <div class="grid-3">
+            <div class="luxury-card">
+                <div class="card-img-wrap">
+                    <span class="card-tag">Hébergement</span>
+                    <img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=700&q=80" alt="Suites">
+                </div>
+                <div class="card-content">
+                    <div>
+                        <h3>Suites & Résidences</h3>
+                        <p class="card-desc">De la chambre Exécutive à la Suite Royale avec terrasse privée et petit-déjeuner servi en chambre.</p>
+                    </div>
+                    <button class="btn-outline" style="width:100%;" onclick="goPage('chambres')">Voir les 6 catégories →</button>
+                </div>
+            </div>
+
+            <div class="luxury-card">
+                <div class="card-img-wrap">
+                    <span class="card-tag">Gastronomie</span>
+                    <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=700&q=80" alt="Restaurant">
+                </div>
+                <div class="card-content">
+                    <div>
+                        <h3>La Table de l'Aurelia</h3>
+                        <p class="card-desc">Grillades nobles, produits de la mer frais et créations du Chef livrés chez vous ou servis en salle.</p>
+                    </div>
+                    <button class="btn-outline" style="width:100%;" onclick="goPage('gastronomie')">Commander à la carte →</button>
+                </div>
+            </div>
+
+            <div class="luxury-card">
+                <div class="card-img-wrap">
+                    <span class="card-tag">Événements & Bien-être</span>
+                    <img src="https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=700&q=80" alt="Spa">
+                </div>
+                <div class="card-content">
+                    <div>
+                        <h3>Spa, Piscine & Séminaires</h3>
+                        <p class="card-desc">Espace bien-être, salons privatisables pour dîners d'affaires et simulateur de devis événementiel.</p>
+                    </div>
+                    <button class="btn-outline" style="width:100%;" onclick="goPage('experiences')">Simuler un événement →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== PAGE 2 : CHAMBRES & SUITES ==================== -->
+<section id="page-chambres" class="page">
+    <div class="section">
+        <div class="section-header">
+            <span class="eyebrow">Hébergement</span>
+            <h2>Nos Chambres & Suites</h2>
+            <p>Tarifs directs garantis. Paiement sur place, par carte ou Mobile Money (Flooz / Mixx By Yas).</p>
+        </div>
+
+        <div class="filter-bar">
+            <button class="chip active" onclick="renderRooms('all', this)">Toutes les chambres</button>
+            <button class="chip" onclick="renderRooms('classique', this)">Classiques</button>
+            <button class="chip" onclick="renderRooms('executive', this)">Exécutives</button>
+            <button class="chip" onclick="renderRooms('suite', this)">Suites & Villas</button>
+        </div>
+
+        <div class="grid-3" id="rooms-grid"></div>
+    </div>
+</section>
+
+<!-- ==================== PAGE 3 : RESTAURANT & CARTE ==================== -->
+<section id="page-gastronomie" class="page">
+    <div class="section">
+        <div class="section-header">
+            <span class="eyebrow">Carte & Livraison</span>
+            <h2>La Table Gastronomique</h2>
+            <p>Composez votre panier pour un service en salle, en chambre ou une livraison express dans tout Lomé.</p>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="menu-search" placeholder="Rechercher un plat, un ingrédient (ex: langouste, bœuf, bissap)..." oninput="filterMenuSearch()">
+        </div>
+
+        <div class="filter-bar">
+            <button class="chip active" onclick="renderMenu('all', this)">Toute la carte</button>
+            <button class="chip" onclick="renderMenu('entrees', this)">Entrées & Tapas</button>
+            <button class="chip" onclick="renderMenu('grillades', this)">Grillades & Viandes</button>
+            <button class="chip" onclick="renderMenu('mer', this)">Poissons & Fruits de mer</button>
+            <button class="chip" onclick="renderMenu('boissons', this)">Cocktails & Vins</button>
+        </div>
+
+        <div class="grid-3" id="menu-grid"></div>
+    </div>
+</section>
+
+<!-- ==================== PAGE 4 : EXPÉRIENCES & ÉVÉNEMENTS ==================== -->
+<section id="page-experiences" class="page">
+    <div class="section">
+        <div class="section-header">
+            <span class="eyebrow">Sur-Mesure</span>
+            <h2>Spa, Piscine & Réceptions Privées</h2>
+            <p>Organisez un dîner d'affaires, un mariage ou réservez un accès journée piscine & spa.</p>
+        </div>
+
+        <div class="grid-3">
+            <div class="luxury-card">
+                <div class="card-img-wrap"><img src="https://images.unsplash.com/photo-1576013551627-0cc20b96c2a7?auto=format&fit=crop&w=700&q=80" alt="Piscine"></div>
+                <div class="card-content">
+                    <h3>Day-Pass Piscine & Lounge</h3>
+                    <p class="card-desc">Accès piscine chauffée, transat VIP, serviette et cocktail de bienvenue inclus.</p>
+                    <div class="card-bottom">
+                        <span class="price-tag">15 000 F <small>/ pers</small></span>
+                        <button class="btn-gold" style="padding:8px 14px;" onclick="addMenuToCart(99)">Ajouter au panier</button>
+                    </div>
+                </div>
+            </div>
+            <div class="luxury-card">
+                <div class="card-img-wrap"><img src="https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=700&q=80" alt="Banquet"></div>
+                <div class="card-content">
+                    <h3>Salon Prestige (20 à 150 pers.)</h3>
+                    <p class="card-desc">Sonorisation, vidéoprojecteur, pause-café et menu banquet personnalisé.</p>
+                    <div class="card-bottom">
+                        <span class="price-tag">Sur devis</span>
+                        <a href="#devis-event" class="btn-outline" style="padding:8px 14px;">Estimer</a>
+                    </div>
+                </div>
+            </div>
+            <div class="luxury-card">
+                <div class="card-img-wrap"><img src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=700&q=80" alt="Massage"></div>
+                <div class="card-content">
+                    <h3>Rituel Spa & Massage Royal</h3>
+                    <p class="card-desc">60 minutes de massage aux huiles essentielles d'Afrique de l'Ouest + hammam.</p>
+                    <div class="card-bottom">
+                        <span class="price-tag">25 000 F <small>/ séance</small></span>
+                        <button class="btn-gold" style="padding:8px 14px;" onclick="addMenuToCart(98)">Ajouter au panier</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="exp-box" id="devis-event">
+            <h3>Simulateur de Devis Événementiel & Banquet</h3>
+            <p style="color:var(--text-muted); font-size:0.9rem;">Obtenez une estimation immédiate et transmettez votre dossier à notre responsable événementiel.</p>
+            <div class="form-grid">
+                <div class="field">
+                    <label>Type d'événement</label>
+                    <select id="ev-type" onchange="calcEvent()">
+                        <option value="12000">Séminaire / Réunion (12 000 F / pers)</option>
+                        <option value="18000">Dîner de Gala / Anniversaire (18 000 F / pers)</option>
+                        <option value="25000">Réception Mariage VIP (25 000 F / pers)</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Nombre d'invités</label>
+                    <input type="number" id="ev-guests" value="30" min="10" max="300" oninput="calcEvent()">
+                </div>
+                <div class="field">
+                    <label>Date souhaitée</label>
+                    <input type="date" id="ev-date">
+                </div>
+                <div class="field">
+                    <label>Votre Nom / Entreprise</label>
+                    <input type="text" id="ev-name" placeholder="Ex: Cabinet Mensah & Associés">
+                </div>
+            </div>
+            <div style="margin-top:20px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:15px;">
+                <div>Budget estimé : <strong id="ev-total" style="font-size:1.4rem; color:var(--gold);">360 000 FCFA</strong></div>
+                <button class="wa-submit" style="width:auto; margin:0; padding:12px 24px;" onclick="sendEventWA()">Envoyer la demande de devis sur WhatsApp</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== PAGE 5 : RÉSERVATION & TICKET ==================== -->
+<section id="page-reservation" class="page">
+    <div class="section">
+        <div class="section-header">
+            <span class="eyebrow">Conciergerie Directe</span>
+            <h2>Finaliser une Réservation</h2>
+            <p>Générez votre bon de réservation numérique avec numéro de dossier et confirmation instantanée.</p>
+        </div>
+
+        <div class="booking-layout">
+            <div class="panel">
+                <div class="tab-switch">
+                    <button class="tab-btn active" id="tab-hotel" onclick="switchBookingTab('hotel')">🛏️ Séjour Hôtel</button>
+                    <button class="tab-btn" id="tab-table" onclick="switchBookingTab('table')">🥂 Table Restaurant</button>
+                </div>
+
+                <!-- Formulaire Hôtel -->
+                <div id="form-hotel">
+                    <div class="form-grid">
+                        <div class="field">
+                            <label>Catégorie de Chambre</label>
+                            <select id="bk-room" onchange="updateTicket()">
+                                <option value="25000">Chambre Classique (25 000 F / nuit)</option>
+                                <option value="40000">Chambre Exécutive (40 000 F / nuit)</option>
+                                <option value="65000">Suite Junior Panoramique (65 000 F / nuit)</option>
+                                <option value="110000">Suite Royale Terrasse (110 000 F / nuit)</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>Nombre de nuits</label>
+                            <input type="number" id="bk-nights" value="2" min="1" max="60" oninput="updateTicket()">
+                        </div>
+                        <div class="field">
+                            <label>Date d'arrivée</label>
+                            <input type="date" id="bk-checkin" onchange="updateTicket()">
+                        </div>
+                        <div class="field">
+                            <label>Option Transfert Aéroport</label>
+                            <select id="bk-transfer" onchange="updateTicket()">
+                                <option value="0">Sans transfert (0 F)</option>
+                                <option value="10000">Navette VIP Aller (+10 000 F)</option>
+                                <option value="18000">Navette VIP Aller-Retour (+18 000 F)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Formulaire Table -->
+                <div id="form-table" style="display:none;">
+                    <div class="form-grid">
+                        <div class="field">
+                            <label>Espace souhaité</label>
+                            <select id="bk-space" onchange="updateTicket()">
+                                <option value="Salle Principale Climatisée">Salle Principale Climatisée</option>
+                                <option value="Terrasse Panoramique">Terrasse Panoramique</option>
+                                <option value="Salon Privé VIP">Salon Privé VIP</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>Nombre de convives</label>
+                            <input type="number" id="bk-pax" value="2" min="1" max="30" oninput="updateTicket()">
+                        </div>
+                        <div class="field">
+                            <label>Date du repas</label>
+                            <input type="date" id="bk-table-date" onchange="updateTicket()">
+                        </div>
+                        <div class="field">
+                            <label>Heure d'arrivée</label>
+                            <input type="time" id="bk-table-time" value="20:00" onchange="updateTicket()">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-grid" style="margin-top:16px;">
+                    <div class="field">
+                        <label>Nom & Prénom du client</label>
+                        <input type="text" id="bk-client" placeholder="Ex: M. Kodjo Mensah" oninput="updateTicket()">
+                    </div>
+                    <div class="field">
+                        <label>Mode de règlement préféré</label>
+                        <select id="bk-pay" onchange="updateTicket()">
+                            <option value="Sur place à l'arrivée">Sur place à l'arrivée</option>
+                            <option value="Mixx By Yas">Mixx By Yas</option>
+                            <option value="Flooz">Flooz</option>
+                            <option value="Carte Bancaire">Carte Bancaire</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Aperçu Ticket en direct -->
+            <div class="panel">
+                <h3 style="margin-bottom:14px; color:var(--gold);">Pass Réservation Numérique</h3>
+                <div class="ticket-preview" id="ticket-box"></div>
+                <button class="wa-submit" onclick="confirmBookingWA()">Confirmer via WhatsApp Conciergerie</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==================== DRAWER PANIER RESTAURANT ==================== -->
+<div class="drawer-backdrop" id="cart-drawer">
+    <div class="drawer">
+        <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:14px;">
+                <h3>Votre Commande</h3>
+                <button onclick="toggleDrawer()" style="background:none; border:none; color:var(--text-main); font-size:1.6rem; cursor:pointer;">&times;</button>
+            </div>
+            <div id="drawer-items" style="margin-top:12px;"></div>
+        </div>
+
+        <div style="border-top:1px solid var(--border); padding-top:16px;">
+            <div class="field">
+                <label>Mode de service / Quartier de livraison</label>
+                <select id="cart-zone" onchange="renderCart()">
+                    <option value="0">Service en Salle / En Chambre (0 F)</option>
+                    <option value="500">Livraison : Centre-ville / Kodjoviakopé (+500 F)</option>
+                    <option value="1000">Livraison : Tokoin / Hédzranawoé / Bè (+1 000 F)</option>
+                    <option value="1500">Livraison : Agoè / Adidogomé / Baguida (+1 500 F)</option>
+                </select>
+            </div>
+            <div class="field" style="margin-top:10px;">
+                <label>Nom & Précision (N° Table, N° Chambre ou Repère)</label>
+                <input type="text" id="cart-note" placeholder="Ex: Suite 104 ou Face Pharmacie...">
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:1.15rem; font-weight:700; margin-top:14px;">
+                <span>Total TTC :</span>
+                <span id="cart-grand-total" style="color:var(--gold);">0 FCFA</span>
+            </div>
+            <button class="wa-submit" onclick="sendCartWA()">Envoyer la commande sur WhatsApp</button>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== MODALE DÉTAILS CHAMBRE ==================== -->
+<div class="modal-bg" id="room-modal">
+    <div class="modal-card">
+        <img id="modal-room-img" src="" alt="" style="width:100%; height:240px; object-fit:cover;">
+        <div style="padding:24px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 id="modal-room-title" style="font-size:1.7rem;"></h3>
+                <button onclick="closeRoomModal()" style="background:none; border:none; color:white; font-size:1.6rem; cursor:pointer;">&times;</button>
+            </div>
+            <p id="modal-room-price" style="color:var(--gold); font-weight:700; margin:6px 0 12px;"></p>
+            <p id="modal-room-desc" style="color:var(--text-muted); font-size:0.92rem; margin-bottom:16px;"></p>
+            <div id="modal-room-amenities" class="amenities-list"></div>
+            <button class="btn-gold" style="width:100%; justify-content:center; margin-top:14px;" id="modal-book-btn">Réserver cette chambre</button>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <div>
+        <strong style="color:var(--gold); font-family:var(--font-serif); font-size:1.2rem;">L'AURELIA PALACE & TABLE</strong>
+        <p>Boulevard du Mono, Lomé • Ouvert 7j/7 • 24h/24</p>
+    </div>
+    <div>
+        <a href="https://maps.google.com" target="_blank" style="color:var(--gold); text-decoration:none;">📍 Ouvrir l'itinéraire Google Maps →</a>
+    </div>
+</footer>
+
+<script>
+    const CONCIERGE_PHONE = "22890000000"; // Numéro WhatsApp de l'établissement
+
+    /* ==================== 1. SCÈNE 3D INTERACTIVE (THREE.JS) ==================== */
+    (function init3D() {
+        const canvas = document.getElementById('canvas-3d');
+        if (!canvas || typeof THREE === 'undefined') return;
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 0.4, 7.5);
+
+        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        // Lumières studio dorées et chaudes
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.45);
+        scene.add(ambientLight);
+
+        const goldLight = new THREE.PointLight(0xd4af37, 2.6, 25);
+        goldLight.position.set(4, 4, 5);
+        scene.add(goldLight);
+
+        const rimLight = new THREE.PointLight(0x3b82f6, 1.4, 25);
+        rimLight.position.set(-5, -3, 3);
+        scene.add(rimLight);
+
+        // Groupe central sculptural (Couronne architecturale & anneaux orbitaux)
+        const group = new THREE.Group();
+        group.position.x = window.innerWidth > 860 ? 2.1 : 0;
+        scene.add(group);
+
+        const goldMat = new THREE.MeshStandardMaterial({
+            color: 0xd4af37, metalness: 0.88, roughness: 0.22
+        });
+        const darkGlassMat = new THREE.MeshStandardMaterial({
+            color: 0x161925, metalness: 0.6, roughness: 0.15, wireframe: false
+        });
+        const wireMat = new THREE.MeshBasicMaterial({
+            color: 0xf3d98b, wireframe: true, transparent: true, opacity: 0.28
+        });
+
+        // Noyau géométrique facetté
+        const coreGeo = new THREE.OctahedronGeometry(1.35, 1);
+        const coreMesh = new THREE.Mesh(coreGeo, darkGlassMat);
+        const coreWire = new THREE.Mesh(coreGeo, wireMat);
+        coreWire.scale.setScalar(1.03);
+        group.add(coreMesh, coreWire);
+
+        // 3 Anneaux architecturaux entrelacés
+        const ring1 = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.035, 16, 100), goldMat);
+        ring1.rotation.x = Math.PI / 3;
+        const ring2 = new THREE.Mesh(new THREE.TorusGeometry(2.45, 0.025, 16, 100), goldMat);
+        ring2.rotation.y = Math.PI / 4;
+        const ring3 = new THREE.Mesh(new THREE.TorusGeometry(2.8, 0.02, 16, 100), goldMat);
+        ring3.rotation.x = -Math.PI / 2.5;
+        group.add(ring1, ring2, ring3);
+
+        // Particules dorées flottantes
+        const partCount = 160;
+        const posArray = new Float32Array(partCount * 3);
+        for (let i = 0; i < partCount * 3; i++) {
+            posArray[i] = (Math.random() - 0.5) * 14;
+        }
+        const partGeo = new THREE.BufferGeometry();
+        partGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        const partMat = new THREE.PointsMaterial({ size: 0.045, color: 0xf3d98b, transparent: true, opacity: 0.7 });
+        const particles = new THREE.Points(partGeo, partMat);
+        scene.add(particles);
+
+        // Interaction souris / tactile
+        let targetX = 0, targetY = 0;
+        window.addEventListener('pointermove', (e) => {
+            targetX = (e.clientX / window.innerWidth - 0.5) * 1.4;
+            targetY = (e.clientY / window.innerHeight - 0.5) * 1.4;
+        });
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            group.position.x = window.innerWidth > 860 ? 2.1 : 0;
+        });
+
+        function animate() {
+            requestAnimationFrame(animate);
+            coreMesh.rotation.y += 0.004;
+            coreWire.rotation.y -= 0.003;
+            ring1.rotation.z += 0.006;
+            ring2.rotation.x += 0.005;
+            ring3.rotation.y += 0.004;
+            particles.rotation.y += 0.0008;
+
+            group.rotation.y += (targetX - group.rotation.y) * 0.05;
+            group.rotation.x += (targetY - group.rotation.x) * 0.05;
+
+            renderer.render(scene, camera);
+        }
+        animate();
+    })();
+
+    /* ==================== 2. DONNÉES MÉTIER ==================== */
+    const roomsData = [
+        { id: 1, cat: 'classique', name: 'Chambre Classique', price: 25000, size: '28 m²', img: 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=700&q=80', desc: 'Élégance sobre avec literie orthopédique Queen Size, climatisation silencieuse et espace détente.', amenities: ['Wi-Fi Fibre', 'Clim Silencieuse', 'TV Smart 43"', 'Coffre-fort'] },
+        { id: 2, cat: 'executive', name: 'Chambre Exécutive', price: 40000, size: '38 m²', img: 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=700&q=80', desc: 'Conçue pour les voyageurs d’affaires : grand bureau ergonomique, machine expresso et balcon privé.', amenities: ['Balcon Privé', 'Machine Expresso', 'Bureau VIP', 'Accès Piscine'] },
+        { id: 3, cat: 'suite', name: 'Suite Junior Panoramique', price: 65000, size: '54 m²', img: 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=700&q=80', desc: 'Salon indépendant, chambre spacieuse et baies vitrées offrant une vue dégagée.', amenities: ['Salon Séparé', 'Petit-déjeuner Inclus', 'Baignoire Îlot', 'Room Service 24/7'] },
+        { id: 4, cat: 'suite', name: 'Suite Royale Terrasse', price: 110000, size: '85 m²', img: 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=700&q=80', desc: 'Le summum du prestige : terrasse privée aménagée, majordome dédié et transfert aéroport offert.', amenities: ['Terrasse Privée', 'Majordome Dédié', 'Transfert Offert', 'Mini-bar VIP'] }
+    ];
+
+    const menuData = [
+        { id: 1, cat: 'entrees', name: 'Carpaccio de Daurade Royale', price: 5500, desc: 'Filet de daurade mariné au citron vert, huile d’olive vierge, baies roses et mangue fraîche.', img: 'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=600&q=80' },
+        { id: 2, cat: 'grillades', name: 'Filet de Bœuf Grillé au Poivre', price: 9500, desc: 'Pièce tendre saisie au charbon de bois, jus corsé, gratin dauphinois et légumes glacés.', img: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=600&q=80' },
+        { id: 3, cat: 'grillades', name: 'Poulet Fermier Braisé Signature', price: 6500, desc: 'Demi-poulet mariné 24h aux épices douces, accompagné d’alloco doré et sauce verte.', img: 'https://images.unsplash.com/photo-1598515214211-89d3c73ae83b?auto=format&fit=crop&w=600&q=80' },
+        { id: 4, cat: 'mer', name: 'Langouste Grillée Beurre d’Ail', price: 14000, desc: 'Langouste fraîche de la côte, beurre persillé citronné et riz parfumé au safran.', img: 'https://images.unsplash.com/photo-1559737558-2f5a35f4523b?auto=format&fit=crop&w=600&q=80' },
+        { id: 5, cat: 'boissons', name: 'Élixir Hibiscus & Gingembre', price: 2500, desc: 'Infusion artisanale de fleurs de bissap, gingembre frais, menthe et touche de vanille.', img: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=600&q=80' },
+        { id: 98, cat: 'exp', name: 'Rituel Spa & Massage (60 min)', price: 25000, desc: 'Séance bien-être complète avec accès hammam.', img: '' },
+        { id: 99, cat: 'exp', name: 'Day-Pass Piscine & Cocktail', price: 15000, desc: 'Accès journée piscine chauffée + transat VIP.', img: '' }
+    ];
+
+    let cart = {};
+    let currentBookingMode = 'hotel';
+    const dossierRef = "AUR-" + Math.floor(10000 + Math.random() * 90000);
+
+    /* ==================== 3. NAVIGATION MULTI-PAGES ==================== */
+    function goPage(pageId) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById('page-' + pageId).classList.add('active');
+
+        document.querySelectorAll('.nav-link').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.target === pageId);
+        });
+        document.getElementById('nav-links').classList.remove('open');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (pageId === 'reservation') updateTicket();
+    }
+
+    /* ==================== 4. RENDU CHAMBRES & MODALE ==================== */
+    function renderRooms(cat = 'all', btn = null) {
+        if (btn) {
+            document.querySelectorAll('#page-chambres .chip').forEach(c => c.classList.remove('active'));
+            btn.classList.add('active');
+        }
+        const grid = document.getElementById('rooms-grid');
+        const list = cat === 'all' ? roomsData : roomsData.filter(r => r.cat === cat);
+        grid.innerHTML = list.map(r => `
+            <div class="luxury-card">
+                <div class="card-img-wrap">
+                    <span class="card-tag">${r.size}</span>
+                    <img src="${r.img}" alt="${r.name}">
+                </div>
+                <div class="card-content">
+                    <div>
+                        <h3>${r.name}</h3>
+                        <p class="card-desc">${r.desc}</p>
+                        <div class="amenities-list">${r.amenities.map(a => `<span class="amenity-pill">${a}</span>`).join('')}</div>
+                    </div>
+                    <div class="card-bottom">
+                        <span class="price-tag">${r.price.toLocaleString()} F <small>/ nuit</small></span>
+                        <div style="display:flex; gap:8px;">
+                            <button class="btn-outline" style="padding:8px 12px;" onclick="openRoomModal(${r.id})">Détails</button>
+                            <button class="btn-gold" style="padding:8px 14px;" onclick="selectRoomForBooking(${r.price})">Réserver</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function openRoomModal(id) {
+        const r = roomsData.find(x => x.id === id);
+        document.getElementById('modal-room-img').src = r.img;
+        document.getElementById('modal-room-title').innerText = r.name;
+        document.getElementById('modal-room-price').innerText = `${r.price.toLocaleString()} FCFA / nuit • Surface : ${r.size}`;
+        document.getElementById('modal-room-desc').innerText = r.desc;
+        document.getElementById('modal-room-amenities').innerHTML = r.amenities.map(a => `<span class="amenity-pill">✓ ${a}</span>`).join('');
+        document.getElementById('modal-book-btn').onclick = () => { closeRoomModal(); selectRoomForBooking(r.price); };
+        document.getElementById('room-modal').classList.add('open');
+    }
+    function closeRoomModal() { document.getElementById('room-modal').classList.remove('open'); }
+    function selectRoomForBooking(price) {
+        document.getElementById('bk-room').value = price;
+        switchBookingTab('hotel');
+        goPage('reservation');
+    }
+
+    /* ==================== 5. RENDU CARTE & PANIER ==================== */
+    let activeMenuCat = 'all';
+    function renderMenu(cat = 'all', btn = null) {
+        activeMenuCat = cat;
+        if (btn) {
+            document.querySelectorAll('#page-gastronomie .chip').forEach(c => c.classList.remove('active'));
+            btn.classList.add('active');
+        }
+        filterMenuSearch();
+    }
+
+    function filterMenuSearch() {
+        const q = (document.getElementById('menu-search').value || '').toLowerCase();
+        const visibleItems = menuData.filter(m => m.cat !== 'exp');
+        const filtered = visibleItems.filter(m => {
+            const matchCat = activeMenuCat === 'all' || m.cat === activeMenuCat;
+            const matchText = m.name.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q);
+            return matchCat && matchText;
+        });
+
+        document.getElementById('menu-grid').innerHTML = filtered.map(m => `
+            <div class="luxury-card">
+                <div class="card-img-wrap">
+                    <img src="${m.img}" alt="${m.name}">
+                </div>
+                <div class="card-content">
+                    <div>
+                        <h3>${m.name}</h3>
+                        <p class="card-desc">${m.desc}</p>
+                    </div>
+                    <div class="card-bottom">
+                        <span class="price-tag">${m.price.toLocaleString()} F</span>
+                        <button class="btn-gold" style="padding:8px 16px;" onclick="addMenuToCart(${m.id})">+ Ajouter</button>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function addMenuToCart(id) {
+        cart[id] = (cart[id] || 0) + 1;
+        renderCart();
+        toggleDrawer(true);
+    }
+
+    function changeCartQty(id, delta) {
+        cart[id] += delta;
+        if (cart[id] <= 0) delete cart[id];
+        renderCart();
+    }
+
+    function renderCart() {
+        const list = document.getElementById('drawer-items');
+        let count = 0, subtotal = 0;
+        list.innerHTML = '';
+
+        for (const [id, qty] of Object.entries(cart)) {
+            const item = menuData.find(x => x.id == id);
+            count += qty;
+            subtotal += item.price * qty;
+            list.innerHTML += `
+                <div class="cart-row">
+                    <div>
+                        <strong>${item.name}</strong><br>
+                        <small style="color:var(--gold);">${item.price.toLocaleString()} F × ${qty}</small>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                        <button class="qty-btn" onclick="changeCartQty(${id}, -1)">-</button>
+                        <span>${qty}</span>
+                        <button class="qty-btn" onclick="changeCartQty(${id}, 1)">+</button>
+                    </div>
+                </div>
+            `;
+        }
+        if (!count) list.innerHTML = '<p style="color:var(--text-muted); padding:20px 0;">Votre panier est vide.</p>';
+
+        const zone = parseInt(document.getElementById('cart-zone').value);
+        const total = subtotal + (count ? zone : 0);
+        document.getElementById('nav-cart-count').innerText = count;
+        document.getElementById('cart-grand-total').innerText = total.toLocaleString() + " FCFA";
+    }
+
+    function toggleDrawer(forceOpen = null) {
+        const el = document.getElementById('cart-drawer');
+        if (forceOpen === true) el.classList.add('open');
+        else el.classList.toggle('open');
+    }
+
+    function sendCartWA() {
+        if (!Object.keys(cart).length) return alert("Votre panier est vide.");
+        const zoneText = document.getElementById('cart-zone').selectedOptions[0].text;
+        const note = document.getElementById('cart-note').value || "Non précisé";
+        const total = document.getElementById('cart-grand-total').innerText;
+
+        let msg = `*COMMANDE CARTE & EXPÉRIENCES — L'AURELIA*\nRéf : ${dossierRef}\n\n`;
+        for (const [id, qty] of Object.entries(cart)) {
+            const item = menuData.find(x => x.id == id);
+            msg += `• ${qty}× ${item.name} (${(item.price * qty).toLocaleString()} F)\n`;
+        }
+        msg += `\n📍 *Service :* ${zoneText}\n📝 *Précision :* ${note}\n💰 *TOTAL :* ${total}`;
+        window.open(`https://wa.me/${CONCIERGE_PHONE}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    /* ==================== 6. ÉVÉNEMENTS & RÉSERVATION ==================== */
+    function calcEvent() {
+        const unit = parseInt(document.getElementById('ev-type').value);
+        const guests = Math.max(10, parseInt(document.getElementById('ev-guests').value) || 10);
+        document.getElementById('ev-total').innerText = (unit * guests).toLocaleString() + " FCFA";
+    }
+
+    function sendEventWA() {
+        const type = document.getElementById('ev-type').selectedOptions[0].text;
+        const guests = document.getElementById('ev-guests').value;
+        const date = document.getElementById('ev-date').value || "À définir";
+        const name = document.getElementById('ev-name').value || "Client";
+        const total = document.getElementById('ev-total').innerText;
+        const msg = `*DEMANDE DEVIS ÉVÉNEMENT — L'AURELIA*\n👤 Client : ${name}\n🎉 Formule : ${type}\n👥 Invités : ${guests}\n📅 Date : ${date}\n💰 Estimation : ${total}`;
+        window.open(`https://wa.me/${CONCIERGE_PHONE}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function switchBookingTab(mode) {
+        currentBookingMode = mode;
+        document.getElementById('tab-hotel').classList.toggle('active', mode === 'hotel');
+        document.getElementById('tab-table').classList.toggle('active', mode === 'table');
+        document.getElementById('form-hotel').style.display = mode === 'hotel' ? 'block' : 'none';
+        document.getElementById('form-table').style.display = mode === 'table' ? 'block' : 'none';
+        updateTicket();
+    }
+
+    function updateTicket() {
+        const client = document.getElementById('bk-client').value || "Invité VIP";
+        const pay = document.getElementById('bk-pay').value;
+        const box = document.getElementById('ticket-box');
+
+        if (currentBookingMode === 'hotel') {
+            const roomSel = document.getElementById('bk-room');
+            const roomRate = parseInt(roomSel.value);
+            const roomLabel = roomSel.selectedOptions[0].text;
+            const nights = Math.max(1, parseInt(document.getElementById('bk-nights').value) || 1);
+            const checkin = document.getElementById('bk-checkin').value || "À confirmer";
+            const transfer = parseInt(document.getElementById('bk-transfer').value);
+            const total = roomRate * nights + transfer;
+
+            box.innerHTML = `
+                <div class="ticket-line"><span>Dossier N°</span><strong>${dossierRef}</strong></div>
+                <div class="ticket-line"><span>Client</span><strong>${client}</strong></div>
+                <div class="ticket-line"><span>Hébergement</span><strong>${roomLabel}</strong></div>
+                <div class="ticket-line"><span>Arrivée / Durée</span><strong>${checkin} (${nights} nuit(s))</strong></div>
+                <div class="ticket-line"><span>Règlement</span><strong>${pay}</strong></div>
+                <div class="ticket-line" style="border:none; padding-top:14px; font-size:1.1rem;">
+                    <span>Total Séjour</span><strong style="color:var(--gold);">${total.toLocaleString()} FCFA</strong>
+                </div>
+            `;
+        } else {
+            const space = document.getElementById('bk-space').value;
+            const pax = document.getElementById('bk-pax').value || 2;
+            const date = document.getElementById('bk-table-date').value || "Ce soir";
+            const time = document.getElementById('bk-table-time').value || "20:00";
+
+            box.innerHTML = `
+                <div class="ticket-line"><span>Dossier N°</span><strong>${dossierRef}</strong></div>
+                <div class="ticket-line"><span>Client</span><strong>${client}</strong></div>
+                <div class="ticket-line"><span>Espace</span><strong>${space}</strong></div>
+                <div class="ticket-line"><span>Convives</span><strong>${pax} personne(s)</strong></div>
+                <div class="ticket-line"><span>Date & Heure</span><strong>${date} à ${time}</strong></div>
+                <div class="ticket-line" style="border:none;"><span>Règlement</span><strong>${pay}</strong></div>
+            `;
+        }
+    }
+
+    function confirmBookingWA() {
+        const lines = Array.from(document.querySelectorAll('#ticket-box .ticket-line'))
+            .map(row => `• ${row.children[0].innerText} : ${row.children[1].innerText}`)
+            .join('\n');
+        const msg = `*CONFIRMATION DE RÉSERVATION — L'AURELIA PALACE*\n\n${lines}\n\nMerci de valider mon dossier.`;
+        window.open(`https://wa.me/${CONCIERGE_PHONE}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    // Initialisation
+    renderRooms();
+    renderMenu();
+    updateTicket();
+</script>
+</body>
+</html>
